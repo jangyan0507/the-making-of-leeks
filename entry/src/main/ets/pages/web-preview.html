@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>韭菜养成记 - 表盘预览</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at 50% 30%, #10241a 0%, #0C0F0D 60%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #C8D8CC;
+        }
+        .container { text-align: center; padding: 24px; max-width: 720px; }
+        h1 { color: #FFFFFF; font-size: 26px; font-weight: bold; margin: 0 0 24px; letter-spacing: 2px; }
+
+        /* 表盘 */
+        .watch-face {
+            width: 300px; height: 300px;
+            margin: 0 auto 24px;
+            position: relative;
+            border-radius: 50%;
+            background: radial-gradient(circle, #0B1C12 0%, #07130C 70%);
+            box-shadow: 0 0 0 3px #1C3A26, 0 0 40px rgba(120, 220, 150, 0.12), inset 0 0 60px rgba(0,0,0,0.6);
+            overflow: hidden;
+        }
+        .ring {
+            position: absolute; top: 10px; left: 10px; right: 10px; bottom: 10px;
+            border-radius: 50%;
+            border: 1px solid rgba(120, 200, 150, 0.25);
+            pointer-events: none;
+        }
+        .bubble {
+            position: absolute; top: 22px; left: 50%;
+            transform: translateX(-50%);
+            background: rgba(207, 247, 218, 0.95);
+            color: #07130C;
+            padding: 7px 14px;
+            border-radius: 14px;
+            font-size: 12px; font-weight: 600;
+            opacity: 0; transition: opacity .3s ease, top .3s ease;
+            pointer-events: none; white-space: nowrap; z-index: 10;
+        }
+        .bubble.show { opacity: 1; top: 14px; }
+        .bubble::after {
+            content: ''; position: absolute; bottom: -6px; left: 50%;
+            transform: translateX(-50%);
+            border-left: 6px solid transparent; border-right: 6px solid transparent;
+            border-top: 6px solid rgba(207, 247, 218, 0.95);
+        }
+
+        .face-inner {
+            position: absolute; inset: 0;
+            display: flex; flex-direction: column;
+            justify-content: flex-start; align-items: center;
+            padding-top: 22px;
+        }
+        .clock {
+            font-size: 22px; font-weight: bold; color: #F5FFF7;
+            letter-spacing: 1px; text-shadow: 0 0 8px rgba(127, 233, 255, 0.35);
+            line-height: 1.1;
+        }
+        .character {
+            width: 92px; height: 118px;
+            display: flex; justify-content: center; align-items: flex-end;
+            cursor: pointer;
+            transition: transform .12s ease-out;
+            user-select: none;
+        }
+        .character img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,.5)); }
+        .character.bounce { transform: scale(1.1) rotate(7deg); }
+
+        .stage-row { display: flex; align-items: baseline; gap: 6px; margin-top: 10px; }
+        .stage-name { font-size: 15px; font-weight: bold; text-shadow: 0 0 8px currentColor; }
+        .dot { color: #5F6F64; font-size: 12px; }
+        .steps { font-size: 15px; color: #D8E6DC; }
+
+        .progress-bar {
+            width: 160px; height: 6px;
+            background: #1A2A1F; border-radius: 3px;
+            margin-top: 9px; overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%; border-radius: 3px;
+            transition: width .4s ease, background-color .3s ease;
+            box-shadow: 0 0 8px currentColor;
+        }
+        .hint { font-size: 11px; color: #7A8A7F; margin-top: 9px; max-width: 190px; line-height: 1.5; }
+        .hint.bubble-on { color: #CFF7DA; }
+
+        /* 控制区 */
+        .stage-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 16px; }
+        .stage-btn {
+            padding: 8px 16px; border: 1px solid #2A3F32; border-radius: 18px;
+            background: #152420; color: #C8D8CC; font-size: 12px; font-weight: 500;
+            cursor: pointer; transition: all .25s ease;
+        }
+        .stage-btn:hover { border-color: #4A6B55; }
+        .stage-btn.active { color: #07130C; font-weight: bold; border-color: transparent; }
+
+        .controls { display: flex; justify-content: center; align-items: center; gap: 18px; margin-bottom: 8px; }
+        .steps-display { font-size: 13px; }
+        .steps-value { color: #FFFFFF; font-size: 18px; font-weight: bold; margin-left: 4px; }
+        .increment-btn {
+            padding: 9px 22px; border: none; border-radius: 20px;
+            background: linear-gradient(135deg, #2E5A40, #1E3A2A);
+            color: #DFF5E4; font-size: 13px; font-weight: 600; cursor: pointer;
+            transition: all .25s ease;
+        }
+        .increment-btn:hover { background: linear-gradient(135deg, #3A6B4E, #27493A); transform: translateY(-1px); }
+        .increment-btn:active { transform: translateY(0); }
+
+        /* 五形态一排展示 */
+        .gallery {
+            display: flex; justify-content: center; align-items: flex-end;
+            gap: 14px; margin-top: 26px; padding: 18px 12px;
+            background: rgba(20, 36, 28, .45);
+            border: 1px solid #1C3A26; border-radius: 16px;
+        }
+        .gallery-item {
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+            cursor: pointer; transition: transform .2s ease;
+        }
+        .gallery-item:hover { transform: translateY(-3px); }
+        .gallery-item img {
+            height: 76px; max-width: 92px; object-fit: contain;
+            filter: grayscale(45%) brightness(.75);
+            transition: filter .25s ease;
+        }
+        .gallery-item.active img { filter: none; }
+        .gallery-item span { font-size: 11px; color: #7A8A7F; }
+        .gallery-item.active span { color: #DFF5E4; font-weight: bold; }
+        .gallery-title { width: 100%; text-align: center; font-size: 12px; color: #5F6F64; margin-bottom: 4px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌱 韭菜养成记 · 表盘预览</h1>
+
+        <div class="watch-face">
+            <div class="ring"></div>
+            <div class="bubble" id="bubble"></div>
+            <div class="face-inner">
+                <div class="clock" id="clockText">--:--</div>
+                <div class="character" id="character">
+                    <img id="charImg" src="images/lumi_mote.png" alt="韭菜角色">
+                </div>
+                <div class="stage-row">
+                    <span class="stage-name" id="stageName">种子宝宝</span>
+                    <span class="dot">·</span>
+                    <span class="steps"><span id="currentSteps">0</span> 步</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+                </div>
+                <div class="hint" id="hintText">再走 1000 步进化</div>
+            </div>
+        </div>
+
+        <div class="stage-buttons" id="stageButtons"></div>
+
+        <div class="controls">
+            <div class="steps-display">当前步数<span class="steps-value" id="stepsValue">0</span></div>
+            <button class="increment-btn" onclick="incrementSteps()">＋ 走 500 步</button>
+        </div>
+
+        <div class="gallery">
+            <div class="gallery-title">—— 五大形态 ——</div>
+            <div id="galleryItems" style="display:flex;gap:14px;align-items:flex-end;"></div>
+        </div>
+    </div>
+
+    <script>
+        const stages = [
+            { name: '种子宝宝', steps: 0,     color: '#FFE082', img: 'images/lumi_mote.png',     subtitle: '圆润金黄，静待破土',
+              lines: ['我还是颗小种子，要慢慢长大~', '主人牵我走走嘛！', '咦？外面的世界好新奇！'] },
+            { name: '幼苗小韭', steps: 1000,  color: '#AED581', img: 'images/lumi_shard.png',    subtitle: '背上小叶包，出发探险',
+              lines: ['背上小包，探险去咯！', '今天的路好长，扶我一把~', '等我长大，就挺直腰板！'] },
+            { name: '壮年青韭', steps: 3000,  color: '#66BB6A', img: 'images/lumi_beast.png',    subtitle: '枝繁叶茂，自信挺立',
+              lines: ['壮年的我，元气满满！', '叉腰站立，谁与争锋~', '叶子多，底气足！'] },
+            { name: '黄金霸主', steps: 6000,  color: '#FFD54F', img: 'images/lumi_wing.png',     subtitle: '金叶聚顶，能量觉醒',
+              lines: ['金光闪闪，力量觉醒！', '黄金加身，势不可挡！', '再走几步，朕就称帝了！'] },
+            { name: '韭菜皇帝', steps: 10000, color: '#FFB300', img: 'images/lumi_guardian.png', subtitle: '加冕称帝，君临天下',
+              lines: ['朕的韭菜帝国万岁！', '爱卿平身，随朕散步~', '加冕啦！普天同庆！'] }
+        ];
+
+        let steps = 0;
+        let bubbleTimeout = null;
+        let bounceTimer = null;
+
+        const getStageBySteps = s => s >= 10000 ? 4 : s >= 6000 ? 3 : s >= 3000 ? 2 : s >= 1000 ? 1 : 0;
+
+        function getStageProgress(s, st) {
+            if (st >= 4) return 1;
+            const span = stages[st + 1].steps - stages[st].steps;
+            return Math.max(0, Math.min(1, (s - stages[st].steps) / span));
+        }
+
+        function updateDisplay() {
+            const st = getStageBySteps(steps);
+            const stage = stages[st];
+
+            document.querySelectorAll('.stage-btn').forEach((btn, i) => {
+                btn.classList.toggle('active', i === st);
+                btn.style.background = i === st ? stage.color : '#152420';
+            });
+            document.querySelectorAll('.gallery-item').forEach((it, i) => it.classList.toggle('active', i === st));
+
+            document.getElementById('charImg').src = stage.img;
+            document.getElementById('stageName').textContent = stage.name;
+            document.getElementById('stageName').style.color = stage.color;
+            document.getElementById('currentSteps').textContent = steps;
+            document.getElementById('stepsValue').textContent = steps;
+
+            const fill = document.getElementById('progressFill');
+            fill.style.width = (getStageProgress(steps, st) * 100) + '%';
+            fill.style.backgroundColor = stage.color;
+            fill.style.color = stage.color;
+
+            const hint = document.getElementById('hintText');
+            if (st === 4) hint.textContent = '已加冕为韭菜皇帝 👑';
+            else hint.textContent = `再走 ${stages[st + 1].steps - steps} 步进化为「${stages[st + 1].name}」`;
+        }
+
+        function showBubble(text) {
+            const bubble = document.getElementById('bubble');
+            const hint = document.getElementById('hintText');
+            bubble.textContent = text;
+            bubble.classList.add('show');
+            hint.classList.add('bubble-on');
+            clearTimeout(bubbleTimeout);
+            bubbleTimeout = setTimeout(() => {
+                bubble.classList.remove('show');
+                hint.classList.remove('bubble-on');
+            }, 2400);
+        }
+
+        function incrementSteps() {
+            const before = getStageBySteps(steps);
+            steps = Math.min(steps + 500, 12000);
+            const after = getStageBySteps(steps);
+            updateDisplay();
+            if (after > before) showBubble(`进化啦！→ ${stages[after].name}`);
+        }
+
+        // 角色点击：只弹随机互动台词，人物不动
+        document.getElementById('character').addEventListener('click', function () {
+            const st = getStageBySteps(steps);
+            const lines = stages[st].lines;
+            showBubble(lines[Math.floor(Math.random() * lines.length)]);
+        });
+
+        // 生成阶段按钮和画廊
+        const btnWrap = document.getElementById('stageButtons');
+        const gallery = document.getElementById('galleryItems');
+        stages.forEach((s, i) => {
+            const b = document.createElement('button');
+            b.className = 'stage-btn'; b.textContent = s.name;
+            b.onclick = () => { steps = s.steps; updateDisplay(); showBubble(`${s.name} · ${s.subtitle}`); };
+            btnWrap.appendChild(b);
+
+            const g = document.createElement('div');
+            g.className = 'gallery-item';
+            g.innerHTML = `<img src="${s.img}" alt="${s.name}"><span>${s.name}</span>`;
+            g.onclick = () => { steps = s.steps; updateDisplay(); showBubble(`${s.name} · ${s.subtitle}`); };
+            gallery.appendChild(g);
+        });
+
+        function tickClock() {
+            const now = new Date();
+            document.getElementById('clockText').textContent =
+                String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        }
+        tickClock();
+        setInterval(tickClock, 1000);
+
+        updateDisplay();
+    </script>
+</body>
+</html>

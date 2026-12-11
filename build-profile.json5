@@ -1,0 +1,56 @@
+{
+  "app": {
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "storeFile": "C:/Users/yzhang/leekgrow.p12",
+          "storePassword": "00000018078A396AF1665CEAC56FBDCBA595712678E327891F2062CC98CF9E85871EA9DB7B5D3400",
+          "keyAlias": "yan",
+          "keyPassword": "000000182C49F0F302EFB4C92E529364A9C22B7FFE7D796E55CDB333DFD483D80D286A9C7A95B1D6",
+          "signAlg": "SHA256withECDSA",
+          "profile": "C:/Users/yzhang/Downloads/leekgrowRelease.p7b",
+          "certpath": "C:/Users/yzhang/Downloads/leekgrow_release.cer"
+        }
+      }
+    ],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "targetSdkVersion": "6.1.1(24)",
+        "compatibleSdkVersion": "6.1.1(24)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          }
+        }
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug",
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}

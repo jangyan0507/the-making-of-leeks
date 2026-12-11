@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "步数养成表盘：用每日步数喂养你的光晶兽"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "步光进化，见证光晶兽从微光到光行者"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "步光进化"
+    },
+    {
+      "name": "permission_reason",
+      "value": "用于读取步数数据，实现光晶兽进化功能"
+    }
+  ]
+}

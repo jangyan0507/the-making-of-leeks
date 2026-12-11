@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>植物养成记 - 角色选择</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0C0F0D;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #C8D8CC;
+        }
+        
+        .container {
+            text-align: center;
+            padding: 20px;
+            max-width: 800px;
+        }
+        
+        h1 {
+            color: #FFFFFF;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        
+        .watch-face {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+            position: relative;
+            border-radius: 50%;
+            overflow: hidden;
+            background-color: #0A1410;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        .character-set-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+        
+        .set-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 16px;
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #C8D8CC;
+        }
+        
+        .set-btn.active {
+            color: #07130C;
+            font-weight: bold;
+        }
+        
+        .stage-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 4px;
+            margin-bottom: 16px;
+        }
+        
+        .stage-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 14px;
+            font-size: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #C8D8CC;
+        }
+        
+        .stage-btn.active {
+            color: #07130C;
+            font-weight: bold;
+        }
+        
+        .plant-description {
+            font-size: 12px;
+            margin-bottom: 16px;
+            padding: 12px;
+            background-color: #1A2A1F;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .instructions {
+            font-size: 11px;
+            color: #7A8A7F;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .character {
+            width: 140px;
+            height: 140px;
+            margin: 10px auto;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .character:hover {
+            transform: scale(1.05);
+        }
+        
+        .bubble {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(207, 247, 218, 0.9);
+            color: #07130C;
+            padding: 8px 12px;
+            border-radius: 16px;
+            font-size: 11px;
+            font-weight: 500;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            white-space: nowrap;
+            z-index: 10;
+        }
+        
+        .bubble.show {
+            opacity: 1;
+        }
+        
+        .bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 6px solid rgba(207, 247, 218, 0.9);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>植物养成记 - 角色选择</h1>
+        
+        <div class="watch-face" id="watchFace">
+            <div class="bubble" id="bubble"></div>
+            
+            <div style="padding: 20px;">
+                <div class="character" id="character">
+                    <div style="width: 100%; height: 100%; background: radial-gradient(circle, #FFD700 0%, #FFA500 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 60px;">
+                        🌻
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="character-set-buttons">
+            <button class="set-btn active" data-set="1">向日葵家族</button>
+            <button class="set-btn" data-set="2">玫瑰家族</button>
+            <button class="set-btn" data-set="3">竹子家族</button>
+            <button class="set-btn" data-set="4">仙人掌家族</button>
+            <button class="set-btn" data-set="5">蘑菇家族</button>
+            <button class="set-btn" data-set="6">百合花家族</button>
+            <button class="set-btn" data-set="7">捕蝇草家族</button>
+            <button class="set-btn" data-set="8">多肉植物家族</button>
+            <button class="set-btn" data-set="9">鸢尾花家族</button>
+            <button class="set-btn" data-set="10">樱花家族</button>
+        </div>
+        
+        <div class="stage-buttons">
+            <button class="stage-btn active" data-stage="0">种子</button>
+            <button class="stage-btn" data-stage="1">幼苗</button>
+            <button class="stage-btn" data-stage="2">成熟</button>
+            <button class="stage-btn" data-stage="3">黄金体</button>
+            <button class="stage-btn" data-stage="4">幻化成人</button>
+        </div>
+        
+        <div class="plant-description" id="plantDescription">
+            向日葵家族：阳光的追随者，从种子到太阳神的进化之路
+        </div>
+        
+        <div class="instructions">
+            点击角色可以查看动画效果
+        </div>
+    </div>
+
+    <script>
+        const plantData = [
+            { 
+                name: '向日葵家族', 
+                description: '向日葵家族：阳光的追随者，从种子到太阳神的进化之路',
+                emojis: ['🌱', '🌿', '🌻', '🛡️', '👑'],
+                colors: ['#90EE90', '#32CD32', '#FFD700', '#4169E1', '#FFD54F']
+            },
+            { 
+                name: '玫瑰家族', 
+                description: '玫瑰家族：美丽的战士，从花苞到玫瑰骑士的华丽变身',
+                emojis: ['🌰', '🌱', '🌹', '⚔️', '👑'],
+                colors: ['#8B0000', '#FF1493', '#FF69B4', '#8B0000', '#FF1493']
+            },
+            { 
+                name: '竹子家族', 
+                description: '竹子家族：坚韧的守护者，从竹笋到竹之神的挺拔成长',
+                emojis: ['🌱', '🎋', '🎍', '⚔️', '👑'],
+                colors: ['#90EE90', '#32CD32', '#228B22', '#4169E1', '#90EE90']
+            },
+            { 
+                name: '仙人掌家族', 
+                description: '仙人掌家族：沙漠的勇士，从小球到仙人掌战士的坚强进化',
+                emojis: ['🌱', '🌵', '🌿', '⚔️', '👑'],
+                colors: ['#228B22', '#32CD32', '#006400', '#8B4513', '#228B22']
+            },
+            { 
+                name: '蘑菇家族', 
+                description: '蘑菇家族：神秘的法师，从孢子到蘑菇神的魔法之路',
+                emojis: ['🌱', '🍄', '🍄', '🔮', '👑'],
+                colors: ['#DDA0DD', '#DDA0DD', '#8B008B', '#9370DB', '#DDA0DD']
+            },
+            { 
+                name: '百合花家族', 
+                description: '百合花家族：优雅的骑士，从花苞到百合圣骑士的高贵进化',
+                emojis: ['🌱', '🌱', '🌺', '⚔️', '👑'],
+                colors: ['#FFFACD', '#FFFACD', '#FFFFFF', '#4169E1', '#FFFACD']
+            },
+            { 
+                name: '捕蝇草家族', 
+                description: '捕蝇草家族：凶猛的猎手，从种子到捕猎王的恐怖进化',
+                emojis: ['🌱', '🌿', '🌿', '⚔️', '👑'],
+                colors: ['#228B22', '#32CD32', '#006400', '#8B0000', '#228B22']
+            },
+            { 
+                name: '多肉植物家族', 
+                description: '多肉植物家族：可爱的收藏家，从小球到多肉女王的萌化之路',
+                emojis: ['🌱', '🌵', '🌵', '💎', '👑'],
+                colors: ['#9370DB', '#BA55D3', '#8B008B', '#9370DB', '#8B008B']
+            },
+            { 
+                name: '鸢尾花家族', 
+                description: '鸢尾花家族：智慧的使者，从花苞到鸢尾女神的优雅进化',
+                emojis: ['🌱', '🌱', '🌸', '⚔️', '👑'],
+                colors: ['#4169E1', '#4169E1', '#6495ED', '#4169E1', '#4169E1']
+            },
+            { 
+                name: '樱花家族', 
+                description: '樱花家族：浪漫的武士，从花苞到樱花神的绚烂进化',
+                emojis: ['🌱', '🌸', '🌸', '⚔️', '👑'],
+                colors: ['#FFB6C1', '#FFC0CB', '#FF69B4', '#8B0000', '#FFB6C1']
+            }
+        ];
+        
+        let currentSet = 1;
+        let currentStage = 0;
+        let bubbleTimeout = null;
+        
+        function updateDisplay() {
+            const plant = plantData[currentSet - 1];
+            
+            // 更新植物家族按钮
+            document.querySelectorAll('.set-btn').forEach((btn, index) => {
+                btn.classList.toggle('active', index + 1 === currentSet);
+                btn.style.backgroundColor = index + 1 === currentSet ? plant.colors[0] : '#1B2A21';
+            });
+            
+            // 更新阶段按钮
+            document.querySelectorAll('.stage-btn').forEach((btn, index) => {
+                btn.classList.toggle('active', index === currentStage);
+                btn.style.backgroundColor = index === currentStage ? plant.colors[index] : '#1B2A21';
+            });
+            
+            // 更新植物描述
+            document.getElementById('plantDescription').textContent = plant.description;
+            
+            // 更新角色图标
+            document.querySelector('.character div').innerHTML = plant.emojis[currentStage];
+        }
+        
+        function showBubble(text) {
+            const bubble = document.getElementById('bubble');
+            bubble.textContent = text;
+            bubble.classList.add('show');
+            
+            if (bubbleTimeout) {
+                clearTimeout(bubbleTimeout);
+            }
+            
+            bubbleTimeout = setTimeout(() => {
+                bubble.classList.remove('show');
+            }, 2400);
+        }
+        
+        // 角色点击事件
+        document.getElementById('character').addEventListener('click', function() {
+            this.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                this.style.transform = 'scale(1)';
+            }, 300);
+            
+            const plant = plantData[currentSet - 1];
+            showBubble(`${plant.name} - ${['种子期', '幼苗期', '成熟期', '黄金期', '神化期'][currentStage]}`);
+        });
+        
+        // 植物家族选择事件
+        document.querySelectorAll('.set-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                currentSet = parseInt(this.dataset.set);
+                updateDisplay();
+            });
+        });
+        
+        // 阶段选择事件
+        document.querySelectorAll('.stage-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                currentStage = parseInt(this.dataset.stage);
+                updateDisplay();
+            });
+        });
+        
+        // 初始化显示
+        updateDisplay();
+    </script>
+</body>
+</html>
